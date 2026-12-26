@@ -88,7 +88,7 @@ class LaunchSiteTests(unittest.TestCase):
         missing = []
         for asset in sorted(self.parser.local_assets):
             path = ROOT / "site" / asset
-            if path.is_file():
+            if path.is_file() or (not path.suffix and path.with_suffix(".html").is_file()):
                 continue
             if path.is_dir() and (path / "index.html").is_file():
                 continue
@@ -202,10 +202,13 @@ class LaunchSiteTests(unittest.TestCase):
             path = ROOT / "site/docs" / name
             self.assertTrue(path.is_file(), name)
             text = path.read_text(encoding="utf-8")
-            self.assertIn('href="/docs/"', text)
-            self.assertIn('href="/docs/first-loop.html"', text)
-            self.assertIn('href="/docs/roles.html"', text)
-            self.assertIn('href="/docs/menu-bar.html"', text)
+            self.assertIn('href="/docs"', text)
+            self.assertNotIn('href="/docs/"', text)
+            if name == "index.html":
+                self.assertIn('rel="canonical" href="https://arthurloop.com/docs"', text)
+            self.assertIn('href="/docs/first-loop"', text)
+            self.assertIn('href="/docs/roles"', text)
+            self.assertIn('href="/docs/menu-bar"', text)
             self.assertNotRegex(text, r'href="first-loop\.html"')
             self.assertNotRegex(text, r'href="\./"')
             title = re.search(r"<h1>(.*?)</h1>", text, flags=re.DOTALL)
@@ -217,7 +220,7 @@ class LaunchSiteTests(unittest.TestCase):
             self.assertTrue((ROOT / "site" / name).is_file(), name)
         sitemap = (ROOT / "site/sitemap.xml").read_text(encoding="utf-8")
         for loc in (
-            "https://arthurloop.com/docs/",
+            "https://arthurloop.com/docs",
             "https://arthurloop.com/docs/first-loop",
             "https://arthurloop.com/docs/roles",
             "https://arthurloop.com/docs/menu-bar",
@@ -226,7 +229,7 @@ class LaunchSiteTests(unittest.TestCase):
             self.assertIn(f"<loc>{loc}</loc>", sitemap)
         not_found = (ROOT / "site/404.html").read_text(encoding="utf-8")
         self.assertIn("Nothing queued at this path.", not_found)
-        self.assertIn('href="/docs/first-loop.html"', not_found)
+        self.assertIn('href="/docs/first-loop"', not_found)
         vercel = (ROOT / "site/vercel.json").read_text(encoding="utf-8")
         self.assertIn('"/first-loop.html"', vercel)
         self.assertIn('"/docs/first-loop"', vercel)

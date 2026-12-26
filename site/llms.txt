@@ -56,7 +56,7 @@ icon badges when a human decision or stale job needs you.
 
 ## Site
 - [Home](https://arthurloop.com/): product story and install
-- [Docs](https://arthurloop.com/docs/): map of the documentation
+- [Docs](https://arthurloop.com/docs): map of the documentation
 - [Install](https://arthurloop.com/docs/install): pipx / uv / curl, then init
 - [First loop](https://arthurloop.com/docs/first-loop): `/arthur-loop` interview
 - [Roles and run](https://arthurloop.com/docs/roles): assign agents; terminal and UI
